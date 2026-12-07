@@ -16,12 +16,18 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class GameActivity extends AppCompatActivity {
-    private static final String TAG = "Lab05";
+    private static final String TAG = "Lab06";
 
     private BoardView boardView;
     private GameLoop gameLoop;
     private TextView textScore;
     private final GameSounds sounds = new GameSounds();
+
+    private GamePrefs prefs;
+    private boolean hasBest;
+    private int bestScore;
+    private Button buttonSlow;
+    private Button buttonFast;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,16 +83,26 @@ public class GameActivity extends AppCompatActivity {
                 gameLoop.stop();
                 Log.d(TAG, "FINAL: " + boardView.getStatus() + ", scor=" + boardView.getScore());
                 sounds.gameOver(boardView.getStatus() == GameState.Status.WON);
-                showGameOverDialog();
+                boolean newBest = updateBestScore(boardView.getScore());
+                showGameOverDialog(newBest);
             }
         });
-        gameLoop.setIntervalMs(300L);
 
-        Button buttonSlow = findViewById(R.id.buttonSlow);
-        Button buttonFast = findViewById(R.id.buttonFast);
+        prefs = new GamePrefs(this);
 
-        buttonSlow.setOnClickListener(v -> gameLoop.setIntervalMs(300L));
-        buttonFast.setOnClickListener(v -> gameLoop.setIntervalMs(150L));
+        hasBest = prefs.hasBestScore();
+        bestScore = prefs.getBestScore();
+
+        int intervalMs = prefs.getIntervalMs();
+        gameLoop.setIntervalMs(intervalMs);
+
+        buttonSlow = findViewById(R.id.buttonSlow);
+        buttonFast = findViewById(R.id.buttonFast);
+
+        buttonSlow.setOnClickListener(v -> selectSpeed(GamePrefs.INTERVAL_SLOW_MS));
+        buttonFast.setOnClickListener(v -> selectSpeed(GamePrefs.INTERVAL_FAST_MS));
+
+        updateSpeedButtons(intervalMs);
 
         Button buttonBack = findViewById(R.id.buttonBack);
 
@@ -111,6 +127,30 @@ public class GameActivity extends AppCompatActivity {
         }
     }
 
+    private boolean updateBestScore(int candidate) {
+        if (!hasBest || candidate > bestScore) {
+            prefs.saveBestScore(candidate);
+            hasBest = true;
+            bestScore = candidate;
+            Log.d(TAG, "RECORD NOU: " + candidate);
+            return true;
+        }
+
+        return false;
+    }
+
+    private void selectSpeed(int intervalMs) {
+        prefs.saveIntervalMs(intervalMs);
+        gameLoop.setIntervalMs(intervalMs);
+        updateSpeedButtons(intervalMs);
+        Log.d(TAG, "SETARE salvata: interval=" + intervalMs + " ms");
+    }
+
+    private void updateSpeedButtons(int intervalMs) {
+        buttonSlow.setAlpha(intervalMs == GamePrefs.INTERVAL_SLOW_MS ? 1f : 0.5f);
+        buttonFast.setAlpha(intervalMs == GamePrefs.INTERVAL_FAST_MS ? 1f : 0.5f);
+    }
+
     private void restartGame() {
         Log.d(TAG, "RESTART");
         gameLoop.stop();
@@ -119,7 +159,7 @@ public class GameActivity extends AppCompatActivity {
         gameLoop.start();
     }
 
-    private void showGameOverDialog() {
+    private void showGameOverDialog(boolean newBest) {
         boolean won = boardView.getStatus() == GameState.Status.WON;
 
         View content = getLayoutInflater().inflate(R.layout.dialog_game_over, null);
@@ -131,6 +171,12 @@ public class GameActivity extends AppCompatActivity {
         dialogTitle.setText(won ? R.string.won_title : R.string.game_over_title);
         dialogSubtitle.setText(won ? R.string.game_over_reason_won : R.string.game_over_reason_lost);
         dialogScore.setText(String.valueOf(boardView.getScore()));
+
+        TextView dialogBest = content.findViewById(R.id.dialogBest);
+        dialogBest.setText(getString(
+                newBest ? R.string.new_best_score : R.string.best_score,
+                bestScore
+        ));
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setView(content)
