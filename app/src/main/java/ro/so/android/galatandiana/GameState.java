@@ -54,32 +54,14 @@ public final class GameState {
     }
 
     public void update(int cols, int rows) {
-        // TODO 2: scrieti metoda in 4 pasi.
-        //
-        //   Pasul 1. Luati capul (elementul 0 din lista):
-        //       Cell head = snake.get(0);
-        //
-        //   Pasul 2. Calculati coloana si randul noului cap:
-        //       int nextCol = (head.col + dx + cols) % cols;
-        //       int nextRow = (head.row + dy + rows) % rows;
-        //
-        //     De ce "+ cols" si "% cols"? Ca sarpele sa apara pe partea
-        //     cealalta cand iese din tabla:
-        //       - coloana 9, spre dreapta:  (9 + 1 + 10) % 10 = 0
-        //       - coloana 0, spre stanga:   (0 - 1 + 10) % 10 = 9
-        //       - in mijloc, nimic nu se schimba: (4 + 1 + 10) % 10 = 5
-        //     Adunam 10 ca sa nu avem niciodata un numar negativ: in Java,
-        //     -1 % 10 da -1, nu 9.
-        //
-        //   Pasul 3. Adaugati noul cap la inceputul listei si scoateti
-        //   ultima celula (coada). Asa sarpele "inainteaza", dar ramane
-        //   la fel de lung:
-        //       snake.add(0, new Cell(nextCol, nextRow));
-        //       snake.remove(snake.size() - 1);
-        //
-        //     Exemplu: [(4,4), (3,4), (2,4)]  ->  [(5,4), (4,4), (3,4)]
-        //
-        //   Pasul 4. Am facut pasul, deci putem accepta din nou o directie:
-        //       directionChanged = false;
+        Cell head = snake.get(0);
+
+        int nextCol = (head.col + dx + cols) % cols;
+        int nextRow = (head.row + dy + rows) % rows;
+
+        snake.add(0, new Cell(nextCol, nextRow));
+        snake.remove(snake.size() - 1);
+
+        directionChanged = false;
     }
 }

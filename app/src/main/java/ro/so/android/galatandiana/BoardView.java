@@ -380,18 +380,8 @@ public class BoardView extends View {
     }
 
     public void updateGame() {
-        // TODO 3: scrieti cele doua linii de mai jos, in aceasta ordine.
-        //
-        //   1) Mutati sarpele cu un pas. Apelati metoda update() din
-        //      GameState si ii dati dimensiunea tablei:
-        //          state.update(COLS, ROWS);
-        //
-        //   2) Cereti redesenarea tablei:
-        //          invalidate();
-        //      invalidate() NU deseneaza imediat. Ea ii spune lui Android:
-        //      "tabla s-a schimbat, apeleaza onDraw() cand poti".
-        //      Daca o uitati, sarpele se muta in memorie, dar pe ecran
-        //      ramane pe loc.
+        state.update(COLS, ROWS);
+        invalidate();
     }
 
     public boolean changeDirection(int dx, int dy) {

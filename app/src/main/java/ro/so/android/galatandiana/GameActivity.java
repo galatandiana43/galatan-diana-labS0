@@ -60,14 +60,8 @@ public class GameActivity extends AppCompatActivity {
         //   buttonRight -> directia (1, 0)
 
 
-        // TODO 4: creati game loop-ul, in doua linii.
-        //
-        //   1) Cream obiectul GameLoop si ii spunem ce sa faca la fiecare tick:
-        //      sa apeleze boardView.updateGame().
-        //          gameLoop = new GameLoop(() -> boardView.updateGame());
-        //
-        //   2) Stabilim viteza: un pas la 300 ms.
-        //          gameLoop.setIntervalMs(300L);
+        gameLoop = new GameLoop(() -> boardView.updateGame());
+        gameLoop.setIntervalMs(300L);
 
 
         // TODO 9 (tema): butoanele Lent si Rapid.
@@ -97,20 +91,12 @@ public class GameActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         Log.d(TAG, getClass().getSimpleName() + " onResume");
-
-        // TODO 5a: ecranul jocului este vizibil, deci pornim bucla.
-        // Scrieti aici:
-        //     gameLoop.start();
-
+        gameLoop.start();
     }
 
     @Override
     protected void onPause() {
-        // TODO 5b: ecranul jocului nu mai este in prim-plan (de exemplu ati
-        // apasat Home), deci oprim bucla, ca sarpele sa nu se miste in fundal.
-        // Scrieti aici, INAINTE de super.onPause():
-        //     gameLoop.stop();
-
+        gameLoop.stop();
         super.onPause();
         Log.d(TAG, getClass().getSimpleName() + " onPause");
     }
