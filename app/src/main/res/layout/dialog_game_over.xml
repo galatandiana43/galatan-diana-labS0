@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Laboratorul 5: continutul dialogului de final. Il folosim in GameActivity, cu inflate(). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -10,7 +9,6 @@
     android:paddingEnd="24dp"
     android:paddingBottom="20dp">
 
-    <!-- Titlul: Game Over sau Ai castigat! -->
     <TextView
         android:id="@+id/dialogTitle"
         android:layout_width="wrap_content"
@@ -19,7 +17,6 @@
         android:textSize="24sp"
         android:textStyle="bold" />
 
-    <!-- Motivul finalului -->
     <TextView
         android:id="@+id/dialogSubtitle"
         android:layout_width="match_parent"
@@ -29,7 +26,6 @@
         android:textColor="@color/snake_text_muted"
         android:textSize="14sp" />
 
-    <!-- Scorul, scris mare -->
     <TextView
         android:id="@+id/dialogScore"
         android:layout_width="wrap_content"
@@ -46,7 +42,14 @@
         android:textColor="@color/snake_text_muted"
         android:textSize="13sp" />
 
-    <!-- Butoanele dialogului, unul langa altul, la fel de late -->
+    <TextView
+        android:id="@+id/dialogBest"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
