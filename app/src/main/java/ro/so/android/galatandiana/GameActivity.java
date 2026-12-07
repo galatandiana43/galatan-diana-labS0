@@ -61,12 +61,11 @@ public class GameActivity extends AppCompatActivity {
         gameLoop.setIntervalMs(300L);
 
 
-        // TODO 9 (tema): butoanele Lent si Rapid.
-        //   Luati butoanele cu findViewById (ID-urile buttonSlow si buttonFast),
-        //   la fel ca butoanele de directie de mai sus.
-        //   La apasare:
-        //     - Lent  apeleaza gameLoop.setIntervalMs(300L);
-        //     - Rapid apeleaza gameLoop.setIntervalMs(150L);
+        Button buttonSlow = findViewById(R.id.buttonSlow);
+        Button buttonFast = findViewById(R.id.buttonFast);
+
+        buttonSlow.setOnClickListener(v -> gameLoop.setIntervalMs(300L));
+        buttonFast.setOnClickListener(v -> gameLoop.setIntervalMs(150L));
 
 
         Button buttonBack = findViewById(R.id.buttonBack);
