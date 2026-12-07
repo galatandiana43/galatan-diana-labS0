@@ -12,7 +12,7 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 public class BoardView extends View {
-    private static final String TAG = "Lab04";
+    private static final String TAG = "Lab05";
 
     public static final int COLS = 10;
     public static final int ROWS = 10;
@@ -26,12 +26,12 @@ public class BoardView extends View {
     private final Paint tonguePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint obstaclePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint piecePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-
+    private final Paint foodPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private float cellSize = 0f;
     private float boardLeft = 0f;
     private float boardTop = 0f;
 
-    private final GameState state = new GameState();
+    private final GameState state = new GameState(COLS, ROWS);
 
     public BoardView(Context context) {
         super(context);
@@ -82,6 +82,8 @@ public class BoardView extends View {
 
         piecePaint.setColor(Color.rgb(46, 125, 50));
         piecePaint.setStyle(Paint.Style.FILL);
+        foodPaint.setColor(Color.parseColor("#E63946"));
+        foodPaint.setStyle(Paint.Style.FILL);
     }
 
     @Override
@@ -114,8 +116,22 @@ public class BoardView extends View {
         }
 
         drawGrid(canvas);
+        drawFood(canvas);
         drawSnake(canvas);
         drawObstacles(canvas);
+    }
+
+    private void drawFood(Canvas canvas) {
+        if (state.food == null) {
+            return;
+        }
+
+        canvas.drawCircle(
+                centerX(state.food),
+                centerY(state.food),
+                cellSize * 0.32f,
+                foodPaint
+        );
     }
 
     private void drawGrid(Canvas canvas) {
@@ -380,11 +396,29 @@ public class BoardView extends View {
     }
 
     public void updateGame() {
-        state.update(COLS, ROWS);
+        state.update();
         invalidate();
     }
 
     public boolean changeDirection(int dx, int dy) {
         return state.requestDirection(dx, dy);
     }
+
+    public void restartGame() {
+        state.reset();
+        invalidate();
+    }
+
+    public int getScore() {
+        return state.getScore();
+    }
+
+    public GameState.Status getStatus() {
+        return state.getStatus();
+    }
+
+    public boolean isGameOver() {
+        return state.getStatus() != GameState.Status.RUNNING;
+    }
 }
+

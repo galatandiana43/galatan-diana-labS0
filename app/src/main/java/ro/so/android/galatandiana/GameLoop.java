@@ -5,7 +5,7 @@ import android.os.Looper;
 import android.util.Log;
 
 public class GameLoop {
-    private static final String TAG = "Lab04";
+    private static final String TAG = "Lab05";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable onTick;

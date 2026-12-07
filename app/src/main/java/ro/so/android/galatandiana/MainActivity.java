@@ -12,7 +12,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity {
-    private static final String TAG = "Lab04";
+    private static final String TAG = "Lab05";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
