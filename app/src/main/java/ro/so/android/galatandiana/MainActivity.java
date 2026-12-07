@@ -63,6 +63,14 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this, InstructionsActivity.class);
             startActivity(intent);
         });
+
+        Button buttonHistory = findViewById(R.id.buttonHistory);
+
+        buttonHistory.setOnClickListener(v -> {
+            Log.d(TAG, "Deschidem HistoryActivity");
+            Intent intent = new Intent(MainActivity.this, HistoryActivity.class);
+            startActivity(intent);
+        });
     }
 
     private void showBestScore() {
