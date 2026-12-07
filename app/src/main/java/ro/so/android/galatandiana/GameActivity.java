@@ -52,12 +52,9 @@ public class GameActivity extends AppCompatActivity {
 
         buttonUp.setOnClickListener(v -> boardView.changeDirection(0, -1));
 
-        // TODO 8: butonul Sus este scris mai sus, ca exemplu: trimite directia
-        // (0, -1), adica randul scade cu 1. Scrieti la fel celelalte trei
-        // butoane, cate o linie:
-        //   buttonDown  -> directia (0, 1)
-        //   buttonLeft  -> directia (-1, 0)
-        //   buttonRight -> directia (1, 0)
+        buttonDown.setOnClickListener(v -> boardView.changeDirection(0, 1));
+        buttonLeft.setOnClickListener(v -> boardView.changeDirection(-1, 0));
+        buttonRight.setOnClickListener(v -> boardView.changeDirection(1, 0));
 
 
         gameLoop = new GameLoop(() -> boardView.updateGame());

@@ -385,11 +385,6 @@ public class BoardView extends View {
     }
 
     public boolean changeDirection(int dx, int dy) {
-        // TODO 7: inlocuiti linia "return false;" cu o linie care trimite
-        // directia la GameState si intoarce raspunsul lui:
-        //     return state.requestDirection(dx, dy);
-        // GameState raspunde true daca a acceptat directia si false daca a
-        // refuzat-o (de exemplu sensul opus).
-        return false;
+        return state.requestDirection(dx, dy);
     }
 }

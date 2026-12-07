@@ -29,28 +29,18 @@ public final class GameState {
             return false;
         }
 
-        // TODO 6: primul if este scris deja, ca exemplu: refuzam a doua
-        // schimbare de directie inainte ca sarpele sa faca un pas.
-        // Scrieti restul metodei, in ordinea de mai jos.
-        //
-        //   Regula 2: refuzam sensul opus.
-        //     Sensul opus are ambele valori cu semn schimbat.
-        //     Exemplu: mergem spre dreapta (1, 0) si se cere stanga (-1, 0).
-        //     Scrieti un if care verifica:
-        //         newDx == -dx && newDy == -dy
-        //     si, daca este adevarat, face return false;
-        //
-        //   Regula 3: daca se cere aceeasi directie pe care o avem deja,
-        //     nu avem ce schimba. Scrieti un if care verifica:
-        //         newDx == dx && newDy == dy
-        //     si, daca este adevarat, face return false;
-        //
-        //   Daca am ajuns aici, directia este buna:
-        //     - puneti newDx in dx si newDy in dy;
-        //     - puneti true in directionChanged;
-        //     - inlocuiti linia "return false;" de la final cu return true;
+        if (newDx == -dx && newDy == -dy) {
+            return false;
+        }
 
-        return false;
+        if (newDx == dx && newDy == dy) {
+            return false;
+        }
+
+        dx = newDx;
+        dy = newDy;
+        directionChanged = true;
+        return true;
     }
 
     public void update(int cols, int rows) {
