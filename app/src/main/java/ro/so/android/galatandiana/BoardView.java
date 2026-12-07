@@ -12,7 +12,7 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 public class BoardView extends View {
-    private static final String TAG = "Lab03";
+    private static final String TAG = "Lab04";
 
     public static final int COLS = 10;
     public static final int ROWS = 10;
@@ -143,6 +143,7 @@ public class BoardView extends View {
         for (Cell cell : state.snake) {
             float left = boardLeft + cell.col * cellSize;
             float top = boardTop + cell.row * cellSize;
+
             canvas.drawRect(
                     left + gap,
                     top + gap,
@@ -185,6 +186,15 @@ public class BoardView extends View {
 
             Cell from = state.snake.get(i);
             Cell to = state.snake.get(i - 1);
+
+            if (!adjacent(from, to)) {
+                float radius = paint.getStrokeWidth() / 2f;
+                paint.setStyle(Paint.Style.FILL);
+                canvas.drawCircle(centerX(from), centerY(from), radius, paint);
+                canvas.drawCircle(centerX(to), centerY(to), radius, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                continue;
+            }
 
             canvas.drawLine(
                     centerX(from), centerY(from),
@@ -261,6 +271,17 @@ public class BoardView extends View {
         int dirCol = head.col - neck.col;
         int dirRow = head.row - neck.row;
 
+        if (dirCol > 1) {
+            dirCol = -1;
+        } else if (dirCol < -1) {
+            dirCol = 1;
+        }
+        if (dirRow > 1) {
+            dirRow = -1;
+        } else if (dirRow < -1) {
+            dirRow = 1;
+        }
+
         if (dirRow > 0) {
             return 90f;
         }
@@ -271,6 +292,10 @@ public class BoardView extends View {
             return 270f;
         }
         return 0f;
+    }
+
+    private boolean adjacent(Cell a, Cell b) {
+        return Math.abs(a.col - b.col) + Math.abs(a.row - b.row) == 1;
     }
 
     private float centerX(Cell cell) {
@@ -352,5 +377,29 @@ public class BoardView extends View {
     @Override
     public boolean performClick() {
         return super.performClick();
+    }
+
+    public void updateGame() {
+        // TODO 3: scrieti cele doua linii de mai jos, in aceasta ordine.
+        //
+        //   1) Mutati sarpele cu un pas. Apelati metoda update() din
+        //      GameState si ii dati dimensiunea tablei:
+        //          state.update(COLS, ROWS);
+        //
+        //   2) Cereti redesenarea tablei:
+        //          invalidate();
+        //      invalidate() NU deseneaza imediat. Ea ii spune lui Android:
+        //      "tabla s-a schimbat, apeleaza onDraw() cand poti".
+        //      Daca o uitati, sarpele se muta in memorie, dar pe ecran
+        //      ramane pe loc.
+    }
+
+    public boolean changeDirection(int dx, int dy) {
+        // TODO 7: inlocuiti linia "return false;" cu o linie care trimite
+        // directia la GameState si intoarce raspunsul lui:
+        //     return state.requestDirection(dx, dy);
+        // GameState raspunde true daca a acceptat directia si false daca a
+        // refuzat-o (de exemplu sensul opus).
+        return false;
     }
 }
