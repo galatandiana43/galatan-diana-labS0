@@ -16,7 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class GameActivity extends AppCompatActivity {
-    private static final String TAG = "Lab06";
+    private static final String TAG = "Lab07";
 
     private BoardView boardView;
     private GameLoop gameLoop;

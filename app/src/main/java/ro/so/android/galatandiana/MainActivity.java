@@ -13,7 +13,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity {
-    private static final String TAG = "Lab06";
+    private static final String TAG = "Lab07";
 
     private GamePrefs prefs;
     private TextView textBest;
