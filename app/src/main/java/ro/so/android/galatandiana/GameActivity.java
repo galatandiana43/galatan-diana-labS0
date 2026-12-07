@@ -15,6 +15,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.util.UUID;
+
 public class GameActivity extends AppCompatActivity {
     private static final String TAG = "Lab07";
 
@@ -28,6 +30,14 @@ public class GameActivity extends AppCompatActivity {
     private int bestScore;
     private Button buttonSlow;
     private Button buttonFast;
+
+    private GameResultDao dao;
+    private String roundId;
+    private GameResult pendingResult;
+    private boolean saveScheduled;
+    private boolean saveConfirmed;
+    private TextView dialogSaveStatus;
+    private Button dialogButtonRetrySave;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -84,6 +94,10 @@ public class GameActivity extends AppCompatActivity {
                 Log.d(TAG, "FINAL: " + boardView.getStatus() + ", scor=" + boardView.getScore());
                 sounds.gameOver(boardView.getStatus() == GameState.Status.WON);
                 boolean newBest = updateBestScore(boardView.getScore());
+
+                captureResult();
+                saveResult();
+
                 showGameOverDialog(newBest);
             }
         });
@@ -103,6 +117,11 @@ public class GameActivity extends AppCompatActivity {
         buttonFast.setOnClickListener(v -> selectSpeed(GamePrefs.INTERVAL_FAST_MS));
 
         updateSpeedButtons(intervalMs);
+
+        GameDatabase db = GameDatabase.getInstance(this);
+        dao = db.gameResultDao();
+
+        startNewRound();
 
         Button buttonBack = findViewById(R.id.buttonBack);
 
@@ -151,9 +170,92 @@ public class GameActivity extends AppCompatActivity {
         buttonFast.setAlpha(intervalMs == GamePrefs.INTERVAL_FAST_MS ? 1f : 0.5f);
     }
 
+    private void startNewRound() {
+        roundId = UUID.randomUUID().toString();
+        pendingResult = null;
+        saveScheduled = false;
+        saveConfirmed = false;
+        Log.d(TAG, "RUNDA NOUA: " + roundId);
+    }
+
+    private void captureResult() {
+        pendingResult = new GameResult(
+                roundId,
+                boardView.getScore(),
+                "puncte",
+                boardView.getStatus().name(),
+                System.currentTimeMillis()
+        );
+    }
+
+    private void saveResult() {
+        if (pendingResult == null || saveScheduled || saveConfirmed) {
+            return;
+        }
+
+        saveScheduled = true;
+        updateSaveStatus();
+
+        GameResult result = pendingResult;
+        Log.d(TAG, "SALVARE programata: " + result.roundId + ", scor=" + result.resultValue);
+
+        GameDatabase.IO.execute(() -> {
+            try {
+                long rowId = dao.insert(result);
+                runOnUiThread(() -> onSaveSuccess(result, rowId));
+            } catch (Exception e) {
+                Log.e(TAG, "SALVARE esuata: " + result.roundId, e);
+                runOnUiThread(() -> onSaveError(result));
+            }
+        });
+    }
+
+    private void onSaveSuccess(GameResult result, long rowId) {
+        if (rowId == -1) {
+            Log.d(TAG, "SALVARE ignorata, runda exista deja: " + result.roundId);
+        } else {
+            Log.d(TAG, "SALVARE confirmata: rowId=" + rowId);
+        }
+
+        if (result != pendingResult) {
+            return;
+        }
+
+        saveScheduled = false;
+        saveConfirmed = true;
+        updateSaveStatus();
+    }
+
+    private void onSaveError(GameResult result) {
+        if (result != pendingResult) {
+            return;
+        }
+
+        saveScheduled = false;
+        updateSaveStatus();
+    }
+
+    private void updateSaveStatus() {
+        if (dialogSaveStatus == null) {
+            return;
+        }
+
+        if (saveConfirmed) {
+            dialogSaveStatus.setText(R.string.save_done);
+        } else if (saveScheduled) {
+            dialogSaveStatus.setText(R.string.save_pending);
+        } else {
+            dialogSaveStatus.setText(R.string.save_failed);
+        }
+
+        boolean failed = !saveConfirmed && !saveScheduled;
+        dialogButtonRetrySave.setVisibility(failed ? View.VISIBLE : View.GONE);
+    }
+
     private void restartGame() {
         Log.d(TAG, "RESTART");
         gameLoop.stop();
+        startNewRound();
         boardView.restartGame();
         refreshGameUi();
         gameLoop.start();
@@ -178,10 +280,20 @@ public class GameActivity extends AppCompatActivity {
                 bestScore
         ));
 
+        dialogSaveStatus = content.findViewById(R.id.dialogSaveStatus);
+        dialogButtonRetrySave = content.findViewById(R.id.dialogButtonRetrySave);
+        dialogButtonRetrySave.setOnClickListener(v -> saveResult());
+        updateSaveStatus();
+
         AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setView(content)
                 .setCancelable(false)
                 .create();
+
+        dialog.setOnDismissListener(d -> {
+            dialogSaveStatus = null;
+            dialogButtonRetrySave = null;
+        });
 
         Button dialogButtonRestart = content.findViewById(R.id.dialogButtonRestart);
         Button dialogButtonMenu = content.findViewById(R.id.dialogButtonMenu);
