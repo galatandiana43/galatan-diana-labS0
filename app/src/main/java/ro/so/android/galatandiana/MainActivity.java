@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Button;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -12,7 +13,10 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity {
-    private static final String TAG = "Lab05";
+    private static final String TAG = "Lab06";
+
+    private GamePrefs prefs;
+    private TextView textBest;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,7 +42,11 @@ public class MainActivity extends AppCompatActivity {
                     return windowInsets;
                 }
         );
+
         Log.d(TAG, getClass().getSimpleName() + " PID=" + android.os.Process.myPid());
+
+        prefs = new GamePrefs(this);
+        textBest = findViewById(R.id.textBest);
 
         Button buttonStart = findViewById(R.id.buttonStart);
 
@@ -57,6 +65,14 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void showBestScore() {
+        if (prefs.hasBestScore()) {
+            textBest.setText(getString(R.string.best_score, prefs.getBestScore()));
+        } else {
+            textBest.setText(R.string.no_best_score);
+        }
+    }
+
     @Override
     protected void onStart() {
         super.onStart();
@@ -67,6 +83,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         Log.d(TAG, getClass().getSimpleName() + " onResume");
+        showBestScore();
     }
 
     @Override
