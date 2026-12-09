@@ -1,4 +1,4 @@
-package ro.so.android.numeprenume;
+package ro.so.android.galatandiana;
 
 import android.app.Activity;
 import android.os.Bundle;
