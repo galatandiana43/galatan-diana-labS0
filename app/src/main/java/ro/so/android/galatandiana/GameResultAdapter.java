@@ -60,7 +60,7 @@ public class GameResultAdapter extends RecyclerView.Adapter<GameResultAdapter.Vi
 
     // De exemplu: "Scor: 5 · Ai pierdut".
     private String formatResult(GameResult item) {
-        int outcomeText = GameState.Status.WON.name().equals(item.outcome)
+        int outcomeText = GameEngine.Status.WON.name().equals(item.outcome)
                 ? R.string.outcome_won
                 : R.string.outcome_lost;
 

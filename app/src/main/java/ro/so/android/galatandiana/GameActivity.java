@@ -18,9 +18,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.UUID;
 
 public class GameActivity extends AppCompatActivity {
-    private static final String TAG = "Lab07";
+    private static final String TAG = "Lab08";
 
     private BoardView boardView;
+    private GameEngine engine;
     private GameLoop gameLoop;
     private TextView textScore;
     private final GameSounds sounds = new GameSounds();
@@ -67,6 +68,10 @@ public class GameActivity extends AppCompatActivity {
         Log.d(TAG, getClass().getSimpleName() + " PID=" + android.os.Process.myPid());
 
         boardView = findViewById(R.id.boardView);
+
+        engine = new GameEngine(BoardView.COLS, BoardView.ROWS);
+        boardView.setEngine(engine);
+
         textScore = findViewById(R.id.textScore);
 
         Button buttonUp = findViewById(R.id.buttonUp);
@@ -74,26 +79,27 @@ public class GameActivity extends AppCompatActivity {
         Button buttonLeft = findViewById(R.id.buttonLeft);
         Button buttonRight = findViewById(R.id.buttonRight);
 
-        buttonUp.setOnClickListener(v -> boardView.changeDirection(0, -1));
-        buttonDown.setOnClickListener(v -> boardView.changeDirection(0, 1));
-        buttonLeft.setOnClickListener(v -> boardView.changeDirection(-1, 0));
-        buttonRight.setOnClickListener(v -> boardView.changeDirection(1, 0));
+        buttonUp.setOnClickListener(v -> engine.requestDirection(0, -1));
+        buttonDown.setOnClickListener(v -> engine.requestDirection(0, 1));
+        buttonLeft.setOnClickListener(v -> engine.requestDirection(-1, 0));
+        buttonRight.setOnClickListener(v -> engine.requestDirection(1, 0));
 
         gameLoop = new GameLoop(() -> {
-            int scoreBefore = boardView.getScore();
+            int scoreBefore = engine.getScore();
 
-            boardView.updateGame();
+            engine.update();
+            boardView.invalidate();
             refreshGameUi();
 
-            if (boardView.getScore() > scoreBefore) {
+            if (engine.getScore() > scoreBefore) {
                 sounds.eat();
             }
 
-            if (boardView.isGameOver()) {
+            if (engine.isGameOver()) {
                 gameLoop.stop();
-                Log.d(TAG, "FINAL: " + boardView.getStatus() + ", scor=" + boardView.getScore());
-                sounds.gameOver(boardView.getStatus() == GameState.Status.WON);
-                boolean newBest = updateBestScore(boardView.getScore());
+                Log.d(TAG, "FINAL: " + engine.getStatus() + ", scor=" + engine.getScore());
+                sounds.gameOver(engine.getStatus() == GameEngine.Status.WON);
+                boolean newBest = updateBestScore(engine.getScore());
 
                 captureResult();
                 saveResult();
@@ -134,12 +140,12 @@ public class GameActivity extends AppCompatActivity {
     }
 
     private void refreshGameUi() {
-        int score = boardView.getScore();
-        GameState.Status status = boardView.getStatus();
+        int score = engine.getScore();
+        GameEngine.Status status = engine.getStatus();
 
-        if (status == GameState.Status.GAME_OVER) {
+        if (status == GameEngine.Status.GAME_OVER) {
             textScore.setText(getString(R.string.game_over, score));
-        } else if (status == GameState.Status.WON) {
+        } else if (status == GameEngine.Status.WON) {
             textScore.setText(getString(R.string.game_won, score));
         } else {
             textScore.setText(getString(R.string.score, score));
@@ -181,9 +187,9 @@ public class GameActivity extends AppCompatActivity {
     private void captureResult() {
         pendingResult = new GameResult(
                 roundId,
-                boardView.getScore(),
+                engine.getScore(),
                 "puncte",
-                boardView.getStatus().name(),
+                engine.getStatus().name(),
                 System.currentTimeMillis()
         );
     }
@@ -256,13 +262,14 @@ public class GameActivity extends AppCompatActivity {
         Log.d(TAG, "RESTART");
         gameLoop.stop();
         startNewRound();
-        boardView.restartGame();
+        engine.reset();
+        boardView.invalidate();
         refreshGameUi();
         gameLoop.start();
     }
 
     private void showGameOverDialog(boolean newBest) {
-        boolean won = boardView.getStatus() == GameState.Status.WON;
+        boolean won = engine.getStatus() == GameEngine.Status.WON;
 
         View content = getLayoutInflater().inflate(R.layout.dialog_game_over, null);
 
@@ -272,7 +279,7 @@ public class GameActivity extends AppCompatActivity {
 
         dialogTitle.setText(won ? R.string.won_title : R.string.game_over_title);
         dialogSubtitle.setText(won ? R.string.game_over_reason_won : R.string.game_over_reason_lost);
-        dialogScore.setText(String.valueOf(boardView.getScore()));
+        dialogScore.setText(String.valueOf(engine.getScore()));
 
         TextView dialogBest = content.findViewById(R.id.dialogBest);
         dialogBest.setText(getString(
@@ -322,7 +329,7 @@ public class GameActivity extends AppCompatActivity {
         super.onResume();
         Log.d(TAG, getClass().getSimpleName() + " onResume");
         sounds.start();
-        if (!boardView.isGameOver()) {
+        if (!engine.isGameOver()) {
             gameLoop.start();
         }
     }

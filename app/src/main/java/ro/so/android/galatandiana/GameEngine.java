@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public final class GameState {
+public final class GameEngine {
 
     public enum Status {
         RUNNING,
@@ -26,7 +26,7 @@ public final class GameState {
     private int score;
     private Status status;
 
-    public GameState(int cols, int rows) {
+    public GameEngine(int cols, int rows) {
         this.cols = cols;
         this.rows = rows;
         reset();
@@ -57,6 +57,10 @@ public final class GameState {
 
     public Status getStatus() {
         return status;
+    }
+
+    public boolean isGameOver() {
+        return status != Status.RUNNING;
     }
 
     public boolean requestDirection(int newDx, int newDy) {

@@ -12,7 +12,7 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 public class BoardView extends View {
-    private static final String TAG = "Lab07";
+    private static final String TAG = "Lab08";
 
     public static final int COLS = 10;
     public static final int ROWS = 10;
@@ -31,7 +31,7 @@ public class BoardView extends View {
     private float boardLeft = 0f;
     private float boardTop = 0f;
 
-    private final GameState state = new GameState(COLS, ROWS);
+    private GameEngine engine;
 
     public BoardView(Context context) {
         super(context);
@@ -111,7 +111,7 @@ public class BoardView extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
 
-        if (cellSize <= 0f) {
+        if (cellSize <= 0f || engine == null) {
             return;
         }
 
@@ -122,13 +122,13 @@ public class BoardView extends View {
     }
 
     private void drawFood(Canvas canvas) {
-        if (state.food == null) {
+        if (engine.food == null) {
             return;
         }
 
         canvas.drawCircle(
-                centerX(state.food),
-                centerY(state.food),
+                centerX(engine.food),
+                centerY(engine.food),
                 cellSize * 0.32f,
                 foodPaint
         );
@@ -156,7 +156,7 @@ public class BoardView extends View {
     private void drawSnakeSimple(Canvas canvas) {
         float gap = cellSize * 0.08f;
 
-        for (Cell cell : state.snake) {
+        for (Cell cell : engine.snake) {
             float left = boardLeft + cell.col * cellSize;
             float top = boardTop + cell.row * cellSize;
 
@@ -171,7 +171,7 @@ public class BoardView extends View {
     }
 
     private void drawSnake(Canvas canvas) {
-        if (state.snake.isEmpty()) {
+        if (engine.snake.isEmpty()) {
             return;
         }
 
@@ -186,10 +186,10 @@ public class BoardView extends View {
     }
 
     private void drawBodyStroke(Canvas canvas, Paint paint, float widthAtHead, float widthAtTail) {
-        int n = state.snake.size();
+        int n = engine.snake.size();
 
         if (n == 1) {
-            Cell only = state.snake.get(0);
+            Cell only = engine.snake.get(0);
             paint.setStyle(Paint.Style.FILL);
             canvas.drawCircle(centerX(only), centerY(only), widthAtHead / 2f, paint);
             paint.setStyle(Paint.Style.STROKE);
@@ -200,8 +200,8 @@ public class BoardView extends View {
             float t = (float) i / (n - 1);
             paint.setStrokeWidth(widthAtHead + (widthAtTail - widthAtHead) * t);
 
-            Cell from = state.snake.get(i);
-            Cell to = state.snake.get(i - 1);
+            Cell from = engine.snake.get(i);
+            Cell to = engine.snake.get(i - 1);
 
             if (!adjacent(from, to)) {
                 float radius = paint.getStrokeWidth() / 2f;
@@ -221,19 +221,19 @@ public class BoardView extends View {
     }
 
     private void drawSpots(Canvas canvas, float widthAtHead, float widthAtTail) {
-        int n = state.snake.size();
+        int n = engine.snake.size();
 
         for (int i = 1; i < n; i += 2) {
             float t = (n == 1) ? 0f : (float) i / (n - 1);
             float width = widthAtHead + (widthAtTail - widthAtHead) * t;
 
-            Cell cell = state.snake.get(i);
+            Cell cell = engine.snake.get(i);
             canvas.drawCircle(centerX(cell), centerY(cell), width * 0.22f, spotPaint);
         }
     }
 
     private void drawHead(Canvas canvas) {
-        Cell head = state.snake.get(0);
+        Cell head = engine.snake.get(0);
 
         float length = cellSize * 1.02f;
         float width = cellSize * 0.84f;
@@ -277,12 +277,12 @@ public class BoardView extends View {
     }
 
     private float headAngle() {
-        if (state.snake.size() < 2) {
+        if (engine.snake.size() < 2) {
             return 0f;
         }
 
-        Cell head = state.snake.get(0);
-        Cell neck = state.snake.get(1);
+        Cell head = engine.snake.get(0);
+        Cell neck = engine.snake.get(1);
 
         int dirCol = head.col - neck.col;
         int dirRow = head.row - neck.row;
@@ -323,7 +323,7 @@ public class BoardView extends View {
     }
 
     private void drawObstacles(Canvas canvas) {
-        for (Cell cell : state.obstacles) {
+        for (Cell cell : engine.obstacles) {
             drawCell(canvas, cell, obstaclePaint);
         }
     }
@@ -395,30 +395,9 @@ public class BoardView extends View {
         return super.performClick();
     }
 
-    public void updateGame() {
-        state.update();
+    public void setEngine(GameEngine engine) {
+        this.engine = engine;
         invalidate();
-    }
-
-    public boolean changeDirection(int dx, int dy) {
-        return state.requestDirection(dx, dy);
-    }
-
-    public void restartGame() {
-        state.reset();
-        invalidate();
-    }
-
-    public int getScore() {
-        return state.getScore();
-    }
-
-    public GameState.Status getStatus() {
-        return state.getStatus();
-    }
-
-    public boolean isGameOver() {
-        return state.getStatus() != GameState.Status.RUNNING;
     }
 }
 

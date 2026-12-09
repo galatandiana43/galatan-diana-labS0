@@ -12,7 +12,7 @@ Verificat in Logcat (`tag:Lab02`): metodele lifecycle apar la navigarea intre ec
 ## Laborator 3
  
 - `Cell`: o pozitie pe tabla (col, row).
-- `GameState`: sarpele si obstacolele.
+- `GameEngine`: sarpele si obstacolele.
 - `BoardView`: deseneaza tabla 10 x 10, sarpele si obstacolele si citeste atingerile.
 
  

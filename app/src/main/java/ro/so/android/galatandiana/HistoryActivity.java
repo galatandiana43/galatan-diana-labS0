@@ -18,7 +18,7 @@ import java.util.List;
 
 // Ecranul cu istoricul: citeste partidele din Room si le afiseaza in RecyclerView.
 public class HistoryActivity extends AppCompatActivity {
-    private static final String TAG = "Lab07";
+    private static final String TAG = "Lab08";
 
     private GameResultDao dao;
     private GameResultAdapter adapter;
