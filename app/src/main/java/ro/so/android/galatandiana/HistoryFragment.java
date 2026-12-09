@@ -20,7 +20,7 @@ import java.util.List;
 // HistoryActivity sau, mai tarziu, in orice alt ecran.
 // Codul de citire este cel de la Laboratorul 7, mutat din HistoryActivity.
 public class HistoryFragment extends Fragment {
-    private static final String TAG = "Lab08";
+    private static final String TAG = "Lab09";
 
     private GameResultDao dao;
     private GameResultAdapter adapter;

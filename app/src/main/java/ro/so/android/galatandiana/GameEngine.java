@@ -63,6 +63,11 @@ public final class GameEngine {
         return status != Status.RUNNING;
     }
 
+    public static boolean isInside(int col, int row, int cols, int rows) {
+        return col >= 0 && col < cols
+                && row >= 0 && row < rows;
+    }
+
     public boolean requestDirection(int newDx, int newDy) {
         if (status != Status.RUNNING) {
             return false;
@@ -96,7 +101,7 @@ public final class GameEngine {
         int nextCol = head.col + dx;
         int nextRow = head.row + dy;
 
-        if (nextCol < 0 || nextCol >= cols || nextRow < 0 || nextRow >= rows) {
+        if (!isInside(nextCol, nextRow, cols, rows)) {
             status = Status.GAME_OVER;
             return;
         }

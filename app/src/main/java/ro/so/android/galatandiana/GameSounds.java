@@ -8,7 +8,7 @@ import android.util.Log;
 // ToneGenerator produce tonuri de sistem, deci nu avem nevoie de fisiere audio.
 // Il pornim in onResume() si il eliberam in onPause(), ca bucla.
 public final class GameSounds {
-    private static final String TAG = "Lab08";
+    private static final String TAG = "Lab09";
     private static final int VOLUME = 70;
 
     private ToneGenerator generator;

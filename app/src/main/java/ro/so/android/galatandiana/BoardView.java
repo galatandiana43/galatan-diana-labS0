@@ -12,7 +12,7 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 public class BoardView extends View {
-    private static final String TAG = "Lab08";
+    private static final String TAG = "Lab09";
 
     public static final int COLS = 10;
     public static final int ROWS = 10;

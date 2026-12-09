@@ -18,7 +18,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.UUID;
 
 public class GameActivity extends AppCompatActivity {
-    private static final String TAG = "Lab08";
+    private static final String TAG = "Lab09";
 
     private BoardView boardView;
     private GameEngine engine;
